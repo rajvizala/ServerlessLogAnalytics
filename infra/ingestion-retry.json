@@ -1,0 +1,47 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Async retry and failure queue for the synthetic log ingest Lambda",
+  "Parameters": {
+    "IngestFunctionName": {"Type": "String"},
+    "IngestExecutionRoleName": {"Type": "String"}
+  },
+  "Resources": {
+    "IngestDeadLetterQueue": {
+      "Type": "AWS::SQS::Queue",
+      "Properties": {
+        "SqsManagedSseEnabled": true,
+        "MessageRetentionPeriod": 1209600
+      }
+    },
+    "IngestDeadLetterWritePolicy": {
+      "Type": "AWS::IAM::Policy",
+      "Properties": {
+        "PolicyName": "SendIngestFailures",
+        "Roles": [{"Ref": "IngestExecutionRoleName"}],
+        "PolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [{
+            "Effect": "Allow",
+            "Action": "sqs:SendMessage",
+            "Resource": {"Fn::GetAtt": ["IngestDeadLetterQueue", "Arn"]}
+          }]
+        }
+      }
+    },
+    "IngestAsyncRetry": {
+      "Type": "AWS::Lambda::EventInvokeConfig",
+      "DependsOn": "IngestDeadLetterWritePolicy",
+      "Properties": {
+        "FunctionName": {"Ref": "IngestFunctionName"},
+        "Qualifier": "$LATEST",
+        "MaximumRetryAttempts": 2,
+        "MaximumEventAgeInSeconds": 3600,
+        "DestinationConfig": {
+          "OnFailure": {
+            "Destination": {"Fn::GetAtt": ["IngestDeadLetterQueue", "Arn"]}
+          }
+        }
+      }
+    }
+  }
+}
