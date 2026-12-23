@@ -1,0 +1,39 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Hourly summaries and disabled-by-default trigger for the synthetic log aggregator",
+  "Parameters": {
+    "AggregationFunctionArn": {"Type": "String"}
+  },
+  "Resources": {
+    "LogSummariesTable": {
+      "Type": "AWS::DynamoDB::Table",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "BillingMode": "PAY_PER_REQUEST",
+        "AttributeDefinitions": [{"AttributeName": "window_start", "AttributeType": "S"}],
+        "KeySchema": [{"AttributeName": "window_start", "KeyType": "HASH"}],
+        "SSESpecification": {"SSEEnabled": true, "SSEType": "KMS"}
+      }
+    },
+    "HourlyAggregation": {
+      "Type": "AWS::Events::Rule",
+      "Properties": {
+        "ScheduleExpression": "cron(0 * * * ? *)",
+        "State": "DISABLED",
+        "Targets": [{"Arn": {"Ref": "AggregationFunctionArn"}, "Id": "HourlyAggregator"}]
+      }
+    },
+    "AllowHourlyAggregation": {
+      "Type": "AWS::Lambda::Permission",
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {"Ref": "AggregationFunctionArn"},
+        "Principal": "events.amazonaws.com",
+        "SourceArn": {"Fn::GetAtt": ["HourlyAggregation", "Arn"]},
+        "SourceAccount": {"Ref": "AWS::AccountId"}
+      }
+    }
+  },
+  "Outputs": {"SummariesTableName": {"Value": {"Ref": "LogSummariesTable"}}}
+}
