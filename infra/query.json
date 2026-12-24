@@ -1,0 +1,86 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Authenticated read-only API for synthetic log summaries",
+  "Parameters": {
+    "QueryFunctionArn": {"Type": "String"},
+    "QueryExecutionRoleName": {"Type": "String"},
+    "SummariesTableArn": {"Type": "String"},
+    "JwtIssuer": {"Type": "String"},
+    "JwtAudience": {"Type": "String"}
+  },
+  "Resources": {
+    "SummaryApi": {
+      "Type": "AWS::ApiGatewayV2::Api",
+      "Properties": {"Name": "SyntheticLogSummaries", "ProtocolType": "HTTP"}
+    },
+    "SummaryAuthorizer": {
+      "Type": "AWS::ApiGatewayV2::Authorizer",
+      "Properties": {
+        "ApiId": {"Ref": "SummaryApi"},
+        "Name": "LogSummaryJwt",
+        "AuthorizerType": "JWT",
+        "IdentitySource": ["$request.header.Authorization"],
+        "JwtConfiguration": {
+          "Issuer": {"Ref": "JwtIssuer"},
+          "Audience": [{"Ref": "JwtAudience"}]
+        }
+      }
+    },
+    "SummaryIntegration": {
+      "Type": "AWS::ApiGatewayV2::Integration",
+      "Properties": {
+        "ApiId": {"Ref": "SummaryApi"},
+        "IntegrationType": "AWS_PROXY",
+        "IntegrationMethod": "POST",
+        "IntegrationUri": {"Ref": "QueryFunctionArn"},
+        "PayloadFormatVersion": "2.0"
+      }
+    },
+    "SummaryRoute": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": {"Ref": "SummaryApi"},
+        "RouteKey": "GET /summaries",
+        "AuthorizationType": "JWT",
+        "AuthorizerId": {"Ref": "SummaryAuthorizer"},
+        "AuthorizationScopes": ["logs:read"],
+        "Target": {"Fn::Sub": "integrations/${SummaryIntegration}"}
+      }
+    },
+    "SummaryStage": {
+      "Type": "AWS::ApiGatewayV2::Stage",
+      "Properties": {
+        "ApiId": {"Ref": "SummaryApi"},
+        "StageName": "$default",
+        "AutoDeploy": true
+      }
+    },
+    "AllowSummaryInvocation": {
+      "Type": "AWS::Lambda::Permission",
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {"Ref": "QueryFunctionArn"},
+        "Principal": "apigateway.amazonaws.com",
+        "SourceAccount": {"Ref": "AWS::AccountId"},
+        "SourceArn": {
+          "Fn::Sub": "arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${SummaryApi}/$default/GET/summaries"
+        }
+      }
+    },
+    "SummaryReadPolicy": {
+      "Type": "AWS::IAM::Policy",
+      "Properties": {
+        "PolicyName": "ReadLogSummaries",
+        "Roles": [{"Ref": "QueryExecutionRoleName"}],
+        "PolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [{
+            "Effect": "Allow",
+            "Action": "dynamodb:GetItem",
+            "Resource": {"Ref": "SummariesTableArn"}
+          }]
+        }
+      }
+    }
+  }
+}
