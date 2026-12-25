@@ -9,6 +9,7 @@ from datetime import datetime, timezone
 from urllib.parse import unquote_plus
 
 from .log_batch import MAX_BATCH_BYTES, parse_batch
+from .metrics import observe, record_counts
 
 
 class NotificationError(ValueError):
@@ -95,9 +96,12 @@ def lambda_handler(event, _context):
     """Lambda entry point. Import the runtime SDK only when invoked."""
     import boto3
 
-    return ingest_notification(
-        event,
-        bucket=os.environ["RAW_LOGS_BUCKET"],
-        s3=boto3.client("s3"),
-        table=boto3.resource("dynamodb").Table(os.environ["LOG_EVENTS_TABLE"]),
-    )
+    with observe("Ingest") as metrics:
+        counts = ingest_notification(
+            event,
+            bucket=os.environ["RAW_LOGS_BUCKET"],
+            s3=boto3.client("s3"),
+            table=boto3.resource("dynamodb").Table(os.environ["LOG_EVENTS_TABLE"]),
+        )
+        record_counts(metrics, counts)
+    return counts
