@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Serverless Log Analytics · Replay lab</title>
+<link rel="stylesheet" href="style.css">
+<header><strong><i aria-hidden="true">▥</i> Serverless Log Analytics</strong><button id="reset">Reset</button></header>
+<main>
+<p class="tag">REPLAY LAB &nbsp; / &nbsp; SYNTHETIC DATA</p>
+<h1>Log activity</h1>
+<p>18 Dec 2026 · UTC · Simulated in your browser from precomputed records</p>
+<div class="layout">
+<section>
+<div class="controls">
+<label>Time range<select id="range"><option value="">14:00 – 16:00</option><option>14:00 – 15:00</option><option>15:00 – 16:00</option></select></label>
+<label>Severity<select id="severity"><option value="">All levels</option><option>INFO</option><option>DEBUG</option><option>WARN</option><option>ERROR</option><option>CRITICAL</option></select></label>
+</div>
+<h2 id="count" aria-live="polite"></h2>
+<p>Accepted events per 10 minutes</p>
+<div id="chart" aria-hidden="true"></div>
+<div id="legend"></div>
+</section>
+<section class="repair">
+<span id="state">1 failed record</span>
+<h2>Batch recovery</h2>
+<p id="explanation">One inventory event failed validation. Inspect the record to fix its severity.</p>
+<details id="details"><summary>Inspect failed batch</summary>
+<pre id="record"></pre>
+<p>ERR is invalid. The schema expects ERROR.</p>
+</details>
+<button id="play">Correct &amp; replay</button>
+<div role="status" id="result"></div>
+<p>Batch totals cover all hours and severities. Replay sends only the corrected line through the simulation.</p>
+</section>
+</div>
+<section class="logs"><h2>Accepted records</h2><div id="rows"></div></section>
+</main>
+<script src="sample.js"></script>
+<script src="app.js"></script>
+</html>

@@ -1,0 +1,40 @@
+* {box-sizing:border-box}
+body {margin:0;background:#f3f6f5;color:#152f32;font:16px/1.5 system-ui,sans-serif}
+header,main {max-width:1150px;margin:auto;padding:20px 5%}
+header,.controls,#legend,.row {display:flex;align-items:center;justify-content:space-between;gap:10px}
+header {border-bottom:1px solid #d1dcda}
+i {font: bold 1.4rem monospace;color:#087662}
+h1,h2,p {margin:0 0 8px}
+h1 {font-size:clamp(2rem,5vw,3.2rem);letter-spacing:-.05em;line-height:1.12}
+h2 {letter-spacing:-.03em;font-size:1.45rem}
+p,label {color:#506467;font-size:.9rem}
+.tag,pre,#legend,.row {font: .82rem/1.6 monospace}
+.tag {color:#086955;font-weight:bold;letter-spacing:.08em}
+.layout {display:grid;gap:18px;margin:24px 0 18px}
+section {background:white;padding:clamp(16px,3vw,30px);border:1px solid #dbe4e1;border-radius:18px;min-width:0}
+button,select,summary {cursor:pointer;font:inherit;font-weight:600;min-height:44px}
+button,select {background:white;border:1px solid #bccdc9;border-radius:9px;color:#143b39;padding:8px 12px}
+button:hover,select:hover {background:#ddf5ed}
+:focus-visible {outline:3px solid #db8300;outline-offset:4px}
+.controls {flex-wrap:wrap;margin-bottom:20px}
+label {flex:auto}
+select {display:block;width:100%;margin-top:4px}
+#chart {height:165px;display:flex;gap:2%;align-items:end;border-bottom:1px solid #bccdc9;background:repeating-linear-gradient(0deg,#e6efed 0 1px,transparent 1px 33px);margin:14px 0 34px}
+.bar {position:relative;flex:1;border-radius:5px 5px 0 0;background:#148576}
+.bar small {position:absolute;top:calc(100% + 5px);font:11px monospace;color:#435d5b}
+#legend {flex-wrap:wrap;justify-content:flex-start;gap:6px 14px}
+.repair {background:#12373a;color:white}
+.repair p {color:#c5d9d7}
+#state {display:inline-block;background:#ffe4b3;color:#6d3705;border-radius:18px;padding:4px 12px;font-size:.83rem;font-weight:bold;margin-bottom:14px}
+summary {padding:10px 0;color:#8cedcd}
+pre {white-space:pre-wrap;background:#09272a;padding:10px;border-radius:8px}
+#play {width:100%;background:#93f4d1;border:none;margin:10px 0}
+#play:hover {background:#c0ffe6}
+#result {font-weight:600;margin:6px 0 10px}
+.row {border-top:1px solid #e3ebe9;padding:10px 0}
+.row b {min-width:8ch;text-align:right}
+.ERROR,.CRITICAL {color:#ae342c}
+.WARN {color:#935508}
+@media(min-width:800px){.layout{grid-template-columns:1.6fr 1fr}main{padding-top:36px}}
+@media(prefers-reduced-motion:reduce){*{animation:none;transition:none}}
+.bar strong {position:absolute;bottom:100%;width:100%;text-align:center;font:12px/1.6 monospace}
